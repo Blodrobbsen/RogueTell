@@ -1,0 +1,45 @@
+{
+  "_about": "Keywords are matched against vendor names from the IEEE OUI database. IMPORTANT: all keywords are matched on word boundaries. Plain substring matching produced false hits - 'acti' matched ActionTec, 'ring' matched Engineering, 'nest' matched Ernest.",
+
+  "_matching": "Keywords match as whole words. Multi-word phrases match as a unit. If you add keywords, avoid short words that are common syllables inside other names.",
+
+  "camera_vendors": [
+    "hikvision", "dahua", "axis communications", "vivotek", "mobotix",
+    "hanwha", "samsung techwin", "bosch security", "pelco", "avigilon",
+    "amcrest", "reolink", "foscam", "lorex", "swann", "annke",
+    "uniview", "zhejiang uniview", "tiandy", "arlo", "wyze", "eufy",
+    "vstarcam", "sricam", "imou", "geovision", "acti corporation",
+    "arecont", "digital watchdog", "speco", "network video",
+    "ip camera", "ipcamera", "security camera", "surveillance"
+  ],
+
+  "_note_demoted": "Xiaomi, Ubiquiti, Anker and Yi make far more than cameras. A MAC match alone from these is weak evidence, so they sit in iot_vendors (+8) rather than camera_vendors (+32).",
+
+  "iot_vendors": [
+    "espressif", "tuya", "tuya smart", "shenzhen bilian",
+    "realtek semiconductor", "shenzhen ogemray", "broadlink", "itead",
+    "sonoff", "ring llc", "nest labs", "google", "amazon technologies",
+    "roku", "tp-link", "xiaomi", "ubiquiti", "anker innovations",
+    "yi technology", "sonos", "shelly", "sichuan ai-link"
+  ],
+
+  "_note_cities": "City names such as hangzhou/shenzhen/beijing were removed. They match thousands of unrelated Chinese companies and added noise without information.",
+
+  "fallback_prefixes": {
+    "44:19:B6": "Hikvision",
+    "4C:BD:8F": "Hikvision",
+    "C0:56:E3": "Hikvision",
+    "BC:AD:28": "Hikvision",
+    "4C:11:BF": "Dahua",
+    "90:02:A9": "Dahua",
+    "3C:EF:8C": "Dahua",
+    "00:40:8C": "Axis Communications",
+    "AC:CC:8E": "Axis Communications",
+    "00:02:D1": "Vivotek",
+    "00:03:C5": "Mobotix",
+    "24:0A:C4": "Espressif Inc.",
+    "30:AE:A4": "Espressif Inc.",
+    "A4:CF:12": "Espressif Inc.",
+    "8C:AA:B5": "Espressif Inc."
+  }
+}

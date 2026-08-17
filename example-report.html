@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RogueTell 17 Aug 2026 at 05:37</title>
+<style>
+  :root {
+    --base:   #E4E9EE;
+    --panel:  #FBFCFD;
+    --ink:    #0F161E;
+    --muted:  #57677A;
+    --line:   #C2CCD7;
+    --stamp:  #0A5580;
+    --flag:   #A4321C;
+    --amber:  #8F6100;
+    --clear:  #1B6349;
+    --mono: ui-monospace, "SF Mono", "Cascadia Mono", "Segoe UI Mono",
+            Consolas, "Liberation Mono", monospace;
+    --sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 32px 20px 96px;
+    background: var(--base);
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .sheet { max-width: 900px; margin: 0 auto; }
+
+  /* ---------- Header ---------- */
+  .head {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--stamp);
+    padding: 26px 28px 22px;
+  }
+  .head h1 {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .subtitle {
+    margin: 4px 0 22px;
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-width: 1px 0 0 1px;
+  }
+  .fields > div {
+    padding: 9px 11px;
+    border: 0 solid var(--line);
+    border-width: 0 1px 1px 0;
+  }
+  .fields dt {
+    margin: 0 0 2px;
+    font-size: 10px;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .fields dd { margin: 0; font-size: 13px; font-variant-numeric: tabular-nums; }
+
+  /* ---------- Verdict ---------- */
+  .verdict {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    margin-top: 16px;
+    padding: 24px 28px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-left: 6px solid var(--stamp);
+  }
+  .v-number {
+    font-size: 62px;
+    font-weight: 600;
+    line-height: 0.9;
+    letter-spacing: -0.045em;
+    font-variant-numeric: tabular-nums;
+    color: var(--stamp);
+  }
+  .v-text { font-size: 19px; font-weight: 600; letter-spacing: -0.015em; }
+  .v-sub {
+    margin-top: 5px;
+    font-family: var(--sans);
+    font-size: 13.5px;
+    color: var(--muted);
+    max-width: 54ch;
+  }
+  .v-flag    { border-left-color: var(--flag); }
+  .v-flag    .v-number { color: var(--flag); }
+  .v-amber   { border-left-color: var(--amber); }
+  .v-amber   .v-number { color: var(--amber); }
+  .v-clear   { border-left-color: var(--clear); }
+  .v-clear   .v-number { color: var(--clear); }
+  .v-unknown { border-left-color: var(--muted); }
+  .v-unknown .v-number { color: var(--muted); }
+
+  .warning {
+    margin-top: 16px;
+    padding: 14px 18px;
+    background: #FBF3E2;
+    border: 1px solid #D9C48D;
+    border-left: 4px solid var(--amber);
+    font-family: var(--sans);
+    font-size: 13.5px;
+  }
+
+  /* ---------- Sections ---------- */
+  section { margin-top: 34px; }
+  h2 {
+    margin: 0 0 4px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .h-note {
+    margin: 0 0 14px;
+    font-family: var(--sans);
+    font-size: 13px;
+    color: var(--muted);
+    max-width: 66ch;
+  }
+
+  /* ---------- Coverage map ---------- */
+  .coverage {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-width: 1px 0 0 1px;
+  }
+  .c-cell {
+    display: grid;
+    grid-template-columns: 18px 1fr;
+    grid-template-rows: auto auto;
+    column-gap: 8px;
+    padding: 12px 13px;
+    background: var(--panel);
+    border: 0 solid var(--line);
+    border-width: 0 1px 1px 0;
+  }
+  .c-mark { grid-row: 1 / 3; font-size: 13px; line-height: 1.4; }
+  .c-name { font-size: 12.5px; font-weight: 600; }
+  .c-detail {
+    grid-column: 2;
+    font-family: var(--sans);
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+  .c-cell.covered .c-mark { color: var(--clear); }
+  .c-cell.gap {
+    background:
+      repeating-linear-gradient(-45deg,
+        transparent 0 6px,
+        rgba(87,103,122,0.11) 6px 7px),
+      var(--panel);
+  }
+  .c-cell.gap .c-mark { color: var(--muted); }
+  .c-cell.gap .c-name { color: var(--muted); font-weight: 500; }
+
+  /* ---------- Findings ---------- */
+  .finding {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-left: 5px solid var(--muted);
+    padding: 18px 20px;
+    margin-bottom: 12px;
+  }
+  .finding.l-strong   { border-left-color: var(--flag); }
+  .finding.l-moderate { border-left-color: var(--amber); }
+
+  .f-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .f-ip { font-size: 21px; font-weight: 600; letter-spacing: -0.02em; }
+  .f-level {
+    font-size: 10px;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    font-weight: 600;
+    padding: 3px 9px;
+    border: 1px solid currentColor;
+  }
+  .l-strong   .f-level { color: var(--flag); }
+  .l-moderate .f-level { color: var(--amber); }
+
+  .f-meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 10px 20px;
+    padding: 13px 0;
+  }
+  .f-meta span {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .f-meta code { font-size: 12.5px; word-break: break-all; }
+  .f-meta .port {
+    display: inline-block;
+    white-space: nowrap;
+    margin: 0 0.85em 2px 0;
+  }
+  .f-meta .port i { font-style: normal; color: var(--muted); }
+
+  .onvif-row {
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    background: #E9F1F6;
+    border-left: 3px solid var(--stamp);
+    font-size: 12px;
+  }
+  .onvif-row code { word-break: break-all; }
+  .scope { margin-top: 4px; color: var(--muted); font-size: 11.5px; }
+
+  .f-reasons { margin: 0; padding-left: 17px; font-family: var(--sans); font-size: 13.5px; }
+  .f-reasons li { margin-bottom: 3px; }
+
+  .note {
+    margin-top: 11px;
+    padding: 8px 11px;
+    background: var(--base);
+    font-family: var(--sans);
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+
+  /* ---------- Per-port checklist ---------- */
+  .check {
+    margin-top: 14px;
+    border-top: 1px solid var(--line);
+    padding-top: 12px;
+  }
+  .check > summary {
+    cursor: pointer;
+    font-size: 11px;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--stamp);
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+  .k-row {
+    display: grid;
+    grid-template-columns: 74px 1fr;
+    gap: 14px;
+    padding: 12px 0;
+    border-bottom: 1px solid #E7ECF1;
+  }
+  .k-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .k-port {
+    font-size: 17px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  .k-port i {
+    display: block;
+    font-style: normal;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 500;
+    margin-top: 2px;
+  }
+  .k-what { font-size: 13px; font-weight: 600; margin-bottom: 3px; }
+  .k-explain {
+    font-family: var(--sans);
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.45;
+    max-width: 62ch;
+  }
+  .k-reply {
+    display: inline-block;
+    margin-top: 7px;
+    font-family: var(--sans);
+    font-size: 11.5px;
+  }
+  .k-reply.yes { color: var(--clear); }
+  .k-reply.yes::before { content: "\2713\00a0"; }
+  .k-reply.no  { color: var(--muted); }
+  .k-reply.no::before  { content: "\2014\00a0"; }
+
+  .k-action { margin-top: 9px; }
+  .k-link {
+    display: inline-block;
+    padding: 5px 12px;
+    margin: 0 7px 5px 0;
+    background: var(--stamp);
+    color: #fff;
+    text-decoration: none;
+    font-size: 11.5px;
+    letter-spacing: 0.02em;
+    border: 1px solid var(--stamp);
+  }
+  .k-link:hover { background: #084566; }
+  .k-link.secondary { background: transparent; color: var(--stamp); }
+  .k-link.secondary:hover { background: #E9F1F6; }
+  .k-copy {
+    display: inline-block;
+    padding: 5px 10px;
+    background: #EDF1F5;
+    border: 1px solid var(--line);
+    font-size: 12px;
+    user-select: all;
+    word-break: break-all;
+  }
+  .k-hint {
+    display: block;
+    margin-top: 4px;
+    font-family: var(--sans);
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .k-none {
+    font-family: var(--sans);
+    font-size: 11.5px;
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  .banner { margin-top: 13px; border-top: 1px solid var(--line); padding-top: 10px; }
+  .banner summary {
+    cursor: pointer;
+    font-size: 11px;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--stamp);
+  }
+  .b-port {
+    margin-top: 10px;
+    font-size: 10px;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .b-text {
+    margin: 4px 0 0;
+    padding: 10px 12px;
+    background: #EDF1F5;
+    border: 1px solid var(--line);
+    font-size: 11.5px;
+    line-height: 1.45;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .no-findings {
+    padding: 20px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    font-family: var(--sans);
+    color: var(--muted);
+    margin: 0;
+  }
+
+  /* ---------- Glossary ---------- */
+  .glossary {
+    background: var(--panel);
+    border: 1px solid var(--line);
+  }
+  .g-row {
+    display: grid;
+    grid-template-columns: 190px 1fr;
+    gap: 18px;
+    padding: 13px 18px;
+    border-bottom: 1px solid #E7ECF1;
+    border-left: 4px solid transparent;
+  }
+  .g-row:last-child { border-bottom: none; }
+  .g-row.strong   { border-left-color: var(--flag); }
+  .g-row.moderate { border-left-color: var(--amber); }
+  .g-row.weak     { border-left-color: var(--line); }
+  .g-name { font-size: 12.5px; font-weight: 600; }
+  .g-text {
+    font-family: var(--sans);
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+    max-width: 68ch;
+  }
+
+  /* ---------- Tables ---------- */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    font-size: 12.5px;
+  }
+  th {
+    text-align: left;
+    padding: 9px 11px;
+    font-size: 10px;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 600;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  td { padding: 8px 11px; border-bottom: 1px solid #E7ECF1; vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  .t-ip, .t-mac, .t-ports, .t-points { font-variant-numeric: tabular-nums; }
+  .t-ip em { font-style: normal; font-size: 10px; color: var(--muted); }
+  .t-mac { color: var(--muted); }
+  .t-ports { color: var(--muted); word-break: break-all; }
+  .t-portlink {
+    color: var(--stamp);
+    text-decoration: none;
+    border-bottom: 1px solid currentColor;
+    margin-right: 3px;
+  }
+  .t-portlink:hover { background: #E9F1F6; }
+  .t-portplain { margin-right: 3px; }
+  .t-points { text-align: right; }
+  tr.l-strong   .t-points { color: var(--flag); font-weight: 600; }
+  tr.l-moderate .t-points { color: var(--amber); font-weight: 600; }
+  .empty { color: var(--muted); font-family: var(--sans); }
+  .table-wrap { overflow-x: auto; }
+
+  /* ---------- Next steps ---------- */
+  .steps {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    padding: 20px 24px;
+    font-family: var(--sans);
+    font-size: 13.5px;
+  }
+  .steps ul { margin: 0; padding-left: 19px; }
+  .steps li { margin-bottom: 7px; }
+  .steps li:last-child { margin-bottom: 0; }
+  .steps strong { font-weight: 600; }
+
+  footer {
+    margin-top: 36px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    font-size: 11.5px;
+    color: var(--muted);
+    font-family: var(--sans);
+  }
+
+  @media (max-width: 620px) {
+    body { padding: 18px 12px 60px; font-size: 12.5px; }
+    .head, .verdict { padding: 18px 16px; }
+    .verdict { flex-direction: column; align-items: flex-start; gap: 12px; }
+    .v-number { font-size: 48px; }
+    .g-row { grid-template-columns: 1fr; gap: 4px; }
+    .k-row { grid-template-columns: 1fr; gap: 6px; }
+  }
+
+  @media print {
+    body { background: #fff; padding: 0; }
+    .head, .verdict, .finding, table, .steps { border-color: #999; }
+    details { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <header class="head">
+    <h1>RogueTell</h1>
+    <p class="subtitle">Scan for network-connected cameras</p>
+    <dl class="fields">
+      <div><dt>Run</dt><dd>17 Aug 2026 at 05:37</dd></div>
+      <div><dt>Network</dt><dd>192.168.1.0/24</dd></div>
+      <div><dt>My address</dt><dd>192.168.1.102</dd></div>
+      <div><dt>Router</dt><dd>192.168.1.1</dd></div>
+      <div><dt>Devices</dt><dd>5</dd></div>
+      <div><dt>Duration</dt><dd>24 s</dd></div>
+      <div><dt>Mode</dt><dd>Standard</dd></div>
+    </dl>
+  </header>
+
+  <div class="verdict v-flag">
+    <div class="v-number">2</div>
+    <div>
+      <div class="v-text">Camera characteristics found</div>
+      <div class="v-sub">At least one device behaves like a network camera. See the details below and check physically.</div>
+    </div>
+  </div>
+
+  
+
+  <section>
+    <h2>What this scan covered</h2>
+    <p class="h-note">Hatched cells were not examined. A negative result
+      applies only within the solid cells &#8211; read the list before
+      concluding that the room is clean.</p>
+    <div class="coverage">
+      <div class="c-cell covered"><span class="c-mark">&#10003;</span><span class="c-name">Devices on this network</span><span class="c-detail">ARP mapping of the whole subnet</span></div>
+<div class="c-cell covered"><span class="c-mark">&#10003;</span><span class="c-name">ONVIF advertising</span><span class="c-detail">WS-Discovery to 239.255.255.250:3702</span></div>
+<div class="c-cell covered"><span class="c-mark">&#10003;</span><span class="c-name">mDNS and SSDP</span><span class="c-detail">Devices that advertise services</span></div>
+<div class="c-cell covered"><span class="c-mark">&#10003;</span><span class="c-name">Open ports and banners</span><span class="c-detail">16 ports per host</span></div>
+<div class="c-cell covered"><span class="c-mark">&#10003;</span><span class="c-name">Vendor from MAC</span><span class="c-detail">Lookup against the IEEE database</span></div>
+<div class="c-cell covered"><span class="c-mark">&#10003;</span><span class="c-name">Nearby access points</span><span class="c-detail">1 networks recorded</span></div>
+<div class="c-cell gap"><span class="c-mark">&#8213;</span><span class="c-name">Clients on other networks</span><span class="c-detail">Requires monitor mode and an external USB adapter</span></div>
+<div class="c-cell gap"><span class="c-mark">&#8213;</span><span class="c-name">5 GHz traffic</span><span class="c-detail">Requires a dual-band adapter in monitor mode</span></div>
+<div class="c-cell gap"><span class="c-mark">&#8213;</span><span class="c-name">Analogue transmitters</span><span class="c-detail">Requires an SDR receiver</span></div>
+<div class="c-cell gap"><span class="c-mark">&#8213;</span><span class="c-name">Cameras with a memory card</span><span class="c-detail">Transmit nothing – only a physical search helps</span></div>
+<div class="c-cell gap"><span class="c-mark">&#8213;</span><span class="c-name">Wired camera on its own VLAN</span><span class="c-detail">Not reachable from this network</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Findings</h2>
+    
+    <article class="finding l-strong">
+      <header class="f-top">
+        <div class="f-ip">192.168.1.64</div>
+        <div class="f-level">Strong indication</div>
+      </header>
+      <div class="f-meta">
+        <div><span>MAC</span><code>44:19:B6:AA:BB:CC</code></div>
+        <div><span>Vendor</span><code>Hangzhou Hikvision Digital Technology Co.,Ltd.</code></div>
+        <div><span>Name</span><code>–</code></div>
+        <div><span>Ports</span><code><span class="port">80<i> / HTTP</i></span><span class="port">554<i> / RTSP</i></span><span class="port">8000<i> / HTTP</i></span></code></div>
+      </div>
+      <div class="onvif-row">ONVIF service: <code>http://192.168.1.64/onvif/device_service</code><div class="scope">name/DS-2CD2043G2</div></div>
+      <ul class="f-reasons"><li>Answered an ONVIF camera probe (WS-Discovery)</li><li>Responds with RTSP – offers a live video stream</li><li>MAC belongs to a camera manufacturer (Hangzhou Hikvision Digital Technology Co.,Ltd.)</li><li>Banner text contains camera-specific markers</li><li>Login dialog identifies itself as a camera</li></ul>
+      
+      <details class="check" open><summary>How to check this device</summary>
+        <div class="k-row">
+          <div class="k-port">80<i>HTTP</i></div>
+          <div class="k-body">
+            <div class="k-what">Web interface</div>
+            <div class="k-explain">Cameras, routers, printers and NAS boxes all have web interfaces. Open it and look: a camera usually shows a login page with a model name, a live view, or the words &#x27;IPC&#x27;/&#x27;NVR&#x27;.</div>
+            <span class="k-reply yes">Replied when asked</span>
+            <div class="k-action"><a class="k-link" href="http://192.168.1.64:80/" target="_blank" rel="noopener noreferrer">Open in browser</a><a class="k-link secondary" href="https://192.168.1.64:80/" target="_blank" rel="noopener noreferrer">Try HTTPS</a></div>
+          </div>
+        </div>
+        <div class="k-row">
+          <div class="k-port">554<i>RTSP</i></div>
+          <div class="k-body">
+            <div class="k-what">Live video stream</div>
+            <div class="k-explain">This is the standard port for video streaming. An open 554 is one of the strongest signs of a camera. Paste the rtsp address into VLC (Media → Open Network Stream) to see whether a picture actually appears.</div>
+            <span class="k-reply yes">Replied when asked</span>
+            <div class="k-action"><code class="k-copy">rtsp://192.168.1.64:554/</code><span class="k-hint">Paste into VLC: Media → Open Network Stream</span></div>
+          </div>
+        </div>
+        <div class="k-row">
+          <div class="k-port">8000<i>HTTP</i></div>
+          <div class="k-body">
+            <div class="k-what">Web interface – Hikvision uses this</div>
+            <div class="k-explain">Hikvision cameras use 8000 for their SDK protocol. Also a common port for web servers and media servers generally.</div>
+            <span class="k-reply no">No readable reply – open it yourself and see</span>
+            <div class="k-action"><a class="k-link" href="http://192.168.1.64:8000/" target="_blank" rel="noopener noreferrer">Open in browser</a><a class="k-link secondary" href="https://192.168.1.64:8000/" target="_blank" rel="noopener noreferrer">Try HTTPS</a></div>
+          </div>
+        </div></details>
+      <details class="banner"><summary>Raw reply from the device</summary><div class="b-port">port 554</div><pre class="b-text">RTSP/1.0 200 OK
+Server: Hikvision-Webs</pre><div class="b-port">port 80</div><pre class="b-text">HTTP/1.1 401
+WWW-Authenticate: Digest realm=&quot;IPCamera&quot;</pre></details>
+    </article>
+    <article class="finding l-moderate">
+      <header class="f-top">
+        <div class="f-ip">192.168.1.88</div>
+        <div class="f-level">Worth checking</div>
+      </header>
+      <div class="f-meta">
+        <div><span>MAC</span><code>34:EA:34:11:22:33</code></div>
+        <div><span>Vendor</span><code>Shenzhen Bilian Electronic</code></div>
+        <div><span>Name</span><code>–</code></div>
+        <div><span>Ports</span><code><span class="port">34567<i> / XMeye</i></span><span class="port">8899<i> / DVR</i></span></code></div>
+      </div>
+      
+      <ul class="f-reasons"><li>DVR/NVR protocol port open (34567, 8899)</li><li>MAC belongs to an IoT manufacturer (Shenzhen Bilian Electronic)</li></ul>
+      
+      <details class="check" open><summary>How to check this device</summary>
+        <div class="k-row">
+          <div class="k-port">34567<i>XMeye</i></div>
+          <div class="k-body">
+            <div class="k-what">XMeye / Dahua DVR protocol</div>
+            <div class="k-explain">A strong fingerprint from inexpensive Chinese cameras and recorders that use the XMeye app. It does not speak HTTP, so the browser will show nothing – but the port itself is revealing.</div>
+            
+            <div class="k-action"><span class="k-none">No browser link – this service does not speak HTTP</span></div>
+          </div>
+        </div>
+        <div class="k-row">
+          <div class="k-port">8899<i>DVR</i></div>
+          <div class="k-body">
+            <div class="k-what">Chinese DVR protocol</div>
+            <div class="k-explain">This port is used by inexpensive Chinese recorders (DVR/NVR). An open 8899 alongside 34567 is a clear DVR fingerprint.</div>
+            
+            <div class="k-action"><span class="k-none">No browser link – this service does not speak HTTP</span></div>
+          </div>
+        </div></details>
+      
+    </article>
+  </section>
+
+  <section>
+    <h2>What the findings mean</h2>
+    <p class="h-note">Not all signals carry the same weight. Here is what
+      each characteristic actually tells you.</p>
+    <div class="glossary">
+      <div class="g-row strong">
+        <div class="g-name">ONVIF reply</div>
+        <div class="g-text">The device answered when asked whether it is a
+          network camera. ONVIF is the camera industry's own standard, and in
+          practice only cameras and recorders answer. Close to proof.</div>
+      </div>
+      <div class="g-row strong">
+        <div class="g-name">RTSP reply</div>
+        <div class="g-text">The device confirmed that it offers a video
+          stream. Paste the rtsp address into VLC to see whether a picture
+          actually appears &#8211; then you know for certain.</div>
+      </div>
+      <div class="g-row moderate">
+        <div class="g-name">DVR protocol port</div>
+        <div class="g-text">Ports 34567 and 37777 are used by inexpensive
+          recorders from Dahua and the XMeye family. They do not speak HTTP,
+          so the browser shows nothing &#8211; but the port itself is
+          revealing.</div>
+      </div>
+      <div class="g-row moderate">
+        <div class="g-name">Camera vendor in MAC</div>
+        <div class="g-text">The first half of a MAC address reveals who made
+          the network chip. If it matches Hikvision, Dahua or Axis, it is
+          worth investigating. Note that manufacturers such as Xiaomi and
+          TP-Link make all sorts of things, so they count for little on
+          their own.</div>
+      </div>
+      <div class="g-row weak">
+        <div class="g-name">Open web port</div>
+        <div class="g-text">Cameras have web interfaces &#8211; but so do
+          printers, routers, TVs and NAS boxes. On its own it says little.
+          Click through and see what meets you.</div>
+      </div>
+      <div class="g-row weak">
+        <div class="g-name">No open ports</div>
+        <div class="g-text">The device is not listening on anything. A camera
+          streaming video must have an open channel to deliver the picture
+          through, so a silent device is rarely an active camera. Often a
+          phone, watch or other gadget asleep.</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>All devices</h2>
+    <div class="table-wrap">
+    <table>
+      <thead><tr>
+        <th>Address</th><th>MAC</th><th>Vendor</th>
+        <th>Open ports</th><th>Score</th>
+      </tr></thead>
+      <tbody>
+        <tr class="l-strong">
+          <td class="t-ip">192.168.1.64</td>
+          <td class="t-mac">44:19:B6:AA:BB:CC</td>
+          <td>Hangzhou Hikvision Digital Technology Co.,Ltd.</td>
+          <td class="t-ports"><a class="t-portlink" href="http://192.168.1.64:80/" target="_blank" rel="noopener noreferrer" title="Open http://192.168.1.64:80/">80</a> <span class="t-portplain" title="Does not speak HTTP">554</span> <a class="t-portlink" href="http://192.168.1.64:8000/" target="_blank" rel="noopener noreferrer" title="Open http://192.168.1.64:8000/">8000</a></td>
+          <td class="t-points">162</td>
+        </tr>
+        <tr class="l-moderate">
+          <td class="t-ip">192.168.1.88</td>
+          <td class="t-mac">34:EA:34:11:22:33</td>
+          <td>Shenzhen Bilian Electronic</td>
+          <td class="t-ports"><span class="t-portplain" title="Does not speak HTTP">34567</span> <span class="t-portplain" title="Does not speak HTTP">8899</span></td>
+          <td class="t-points">38</td>
+        </tr>
+        <tr class="l-none">
+          <td class="t-ip">192.168.1.55</td>
+          <td class="t-mac">AA:BB:CC:DD:EE:FF</td>
+          <td>Hui Zhou Gaoshengda Technology Co.</td>
+          <td class="t-ports"><a class="t-portlink" href="http://192.168.1.55:8008/" target="_blank" rel="noopener noreferrer" title="Open http://192.168.1.55:8008/">8008</a> <a class="t-portlink" href="http://192.168.1.55:9000/" target="_blank" rel="noopener noreferrer" title="Open http://192.168.1.55:9000/">9000</a></td>
+          <td class="t-points">0</td>
+        </tr>
+        <tr class="l-none">
+          <td class="t-ip">192.168.1.30</td>
+          <td class="t-mac">00:1B:A9:00:11:22</td>
+          <td>Apple, Inc.</td>
+          <td class="t-ports">–</td>
+          <td class="t-points">0</td>
+        </tr>
+        <tr class="l-none">
+          <td class="t-ip">192.168.1.1 <em>router</em></td>
+          <td class="t-mac">EC:08:6B:00:00:01</td>
+          <td>Zyxel Communications Corporation</td>
+          <td class="t-ports"><a class="t-portlink" href="http://192.168.1.1:80/" target="_blank" rel="noopener noreferrer" title="Open http://192.168.1.1:80/">80</a> <a class="t-portlink" href="https://192.168.1.1:443/" target="_blank" rel="noopener noreferrer" title="Open https://192.168.1.1:443/">443</a></td>
+          <td class="t-points">0</td>
+        </tr></tbody>
+    </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Nearby wireless networks</h2>
+    <p class="h-note">Access points only. The clients behind them &#8211;
+      where a hidden camera typically sits &#8211; are not visible without
+      monitor mode.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>SSID</th><th>BSSID</th><th>Vendor</th><th>Signal</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>home</td>
+          <td class="t-mac">AA:BB:CC:00:11:22</td>
+          <td>Google</td>
+          <td>62%</td>
+        </tr></tbody>
+    </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Next steps</h2>
+    <div class="steps">
+      <ul>
+        <li><strong>Search physically where the scan is blind.</strong> Turn
+          off the lights, sweep with a flashlight and look for retroreflection
+          from lenses &#8211; a small, sharp point that follows you as you
+          move. Check smoke detectors, chargers, wall clocks, speakers and
+          air vents.</li>
+        <li><strong>Test the devices that were flagged.</strong> Use the
+          links above. Many cameras show their login page without further
+          ado.</li>
+        <li><strong>Run the scan several times.</strong> Devices in power
+          saving mode do not always answer the first time.</li>
+        <li><strong>If you find something:</strong> leave it untouched,
+          photograph it where it stands, and contact the police. Covert
+          filming in private spaces is a criminal offence in most
+          jurisdictions.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    This report covers devices reachable from the network you were connected
+    to. Cameras that store locally, sit on a different network, or transmit
+    over analogue radio cannot be detected by this method.
+  </footer>
+
+</div>
+</body>
+</html>
